@@ -20,7 +20,10 @@ report.test_heights_m = d;
 report.recovered_tilt_deg = tilt_deg;
 report.hollow_ball_accel_factor = p.ball.accel_factor;
 report.acceleration_m_s2 = acceleration_m_s2;
-fprintf('Geometry round trip passed. Hollow-shell factor = %.3f.\n', ...
-    p.ball.accel_factor);
-fprintf('Test tilts [alpha beta] = [%.5f %.5f] deg.\n', tilt_deg(1), tilt_deg(2));
+report.ball_properties_confirmed = p.ball.confirmed;
+fprintf('Consistencia de la relación nominal altura-inclinación: correcta.\n');
+fprintf('Factor de rodadura de cáscara delgada asumido = %.3f; bola confirmada = %d.\n', ...
+    p.ball.accel_factor,p.ball.confirmed);
+fprintf('Inclinaciones de prueba [alpha beta] = [%.5f %.5f] grados.\n', ...
+    tilt_deg(1), tilt_deg(2));
 end

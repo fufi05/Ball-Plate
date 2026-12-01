@@ -1,5 +1,6 @@
 function alpha_beta_deg = ball_plate_tilt_from_heights(d_m, p)
-% Forward map from moving-joint heights [m] to [alpha; beta] in degrees.
+% Nominal-XY plane map from moving-joint heights [m] to angles [degrees].
+% Use ball_plate_tilt_from_servos for exact rigid-body linkage FK.
 if nargin < 2
     p = ball_plate_mil_params();
 end

@@ -1,4 +1,9 @@
-# Revisión y estado de MIL: plataforma de balanceo
+# Revisión histórica de Nivel 1: plataforma de balanceo
+
+> **Estado físico vigente:** el análisis del ZIP CAD, parámetros NaN,
+> cinemática exacta genérica, runner y validación están en
+> [MIL_fisico.md](./MIL_fisico.md). El contenido de esta nota describe Nivel 1
+> (inclinación ideal), no el MIL físico; sus resultados no incluyen actuadores.
 
 ## Inventario reutilizado
 
@@ -16,13 +21,14 @@ Se conservan los modelos existentes, sin sobrescribirlos. El nuevo punto de
 partida centralizado es `ball_plate_mil_params.m`; la comprobación ejecutable
 de geometría es `validate_ball_plate_mil_geometry.m`. `ball_plate_ik_heights.m`
 y `ball_plate_tilt_from_heights.m` implementan ambos sentidos de inclinación
-a alturas (no la conversión aún desconocida de servo a altura).
+a alturas nominales (no la conversión aún desconocida de servo a altura).
 
 ## Hallazgos de unidades, parámetros y signos
 
 1. Los scripts previos usan una bola de 0.26 kg y `J=4.16e-5 kg m^2`,
-   valores compatibles con una esfera **sólida** de radio 20 mm. El hardware
-   informado tiene 2.7 g y es hueca. Para una cáscara esférica delgada,
+   valores compatibles con una esfera **sólida** de radio 20 mm. Los valores
+   anteriores de 2.7 g, radio 20 mm y bola hueca se comunicaron, pero no se
+   confirmaron para la bola final. Para una cáscara esférica delgada,
    `J=(2/3) m r^2`, por lo que `1/(1+J/(mr^2))=3/5`, no `5/7`. La masa se
    cancela en el modelo ideal de rodadura, aunque sí importa en pérdidas,
    deslizamiento y el empujón.
@@ -70,18 +76,16 @@ que produce una altura. Faltan, como mínimo:
 - resolución/FOV/distancia de cámara para derivar ruido y cuantización en
   metros.
 
-Por eso el Jacobiano local altura-servo se deja como `NaN` en la inicialización,
-en vez de inventar una calibración o presentar resultados comparativos falsos.
-Los límites, dinámica y sensor provisionales están etiquetados en ese archivo
-y deben sustituirse antes de cerrar el MIL cuantitativo.
+La versión física actual deja la geometría 3D del equipo como `NaN` y añade
+los solvers genéricos de cierre exacto; ver `MIL_fisico.md`. No se inventan
+calibraciones ni se presentan resultados comparativos físicos.
 
 ## Siguiente ejecución MIL y toolbox
 
-Tras medir la cinemática, llenar `p.actuator.height_jacobian_mm_per_deg` y
-`p.actuator.servo_neutral_deg` en el archivo central. Después, construir el
-bloque geométrico exacto (o reemplazar el Jacobiano por la solución no lineal
-de las dos bielas), aplicar límites en los dos servos antes de mapear la
-altura a inclinación y añadir la saturación/anti-windup vectorial.
+Tras medir la cinemática, llenar los campos de geometría/calibración de
+`ball_plate_mil_params.m`, ejecutar las validaciones y cotejar el runner
+`run_ball_plate_physical_mil.m` con el modelo Simulink nuevo. Los pasos se
+enumeran en `MIL_fisico.md`.
 
 El diseño y simulación de los diagramas requieren **MATLAB y Simulink**.
 `Control System Toolbox` resulta necesario para las utilidades `ss`, `tf`,
@@ -160,10 +164,8 @@ simular/modificar aquí; tampoco se ha validado la planta física servo-biela.
 
 ## Qué sigue
 
-1. Recopilar un croquis/fotos acotadas con las coordenadas y orientación de
-   los ejes de servo, brazos en neutro, puntos de anclaje de las bielas y plano
-   de referencia. Con ello se reemplaza el Jacobiano pendiente por la
-   cinemática real de las dos ramas servo-biela.
+1. Recopilar las medidas y vistas ortogonales enumeradas en `MIL_fisico.md`;
+   no copiar cotas del CAD de tres ramas a la unidad de dos servos.
 2. Identificar con mediciones el neutro, límites y sentido de cada MG996R,
    tasa máxima bajo carga, zona muerta y constante de tiempo. Añadir esos
    límites en el espacio de servos, la saturación vectorial y anti-windup.
@@ -172,3 +174,6 @@ simular/modificar aquí; tampoco se ha validado la planta física servo-biela.
 4. Repetir exactamente estos escenarios con ambas estrategias en la planta
    física MIL, agregar esfuerzo de servo real y recién entonces recomendar
    cuál pasa a SIL.
+
+El runner físico se detiene con una lista explícita de parámetros faltantes.
+No se ejecutó el barrido ni se generó un `.slx` nuevo en este entorno.
