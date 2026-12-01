@@ -1,0 +1,256 @@
+\documentclass[conference]{IEEEtran}
+
+% Codificación e idioma
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage[spanish,es-tabla]{babel}
+
+% Citas y referencias
+\usepackage{url}
+\usepackage[hidelinks,hypertexnames=false]{hyperref}
+\usepackage[
+    backend=biber,
+    style=ieee,
+  ]{biblatex}
+\addbibresource{sample.bib}
+\usepackage{csquotes}
+
+% Matemáticas
+\usepackage{amsmath,amssymb,amsfonts}
+\interdisplaylinepenalty=2500
+
+% Figuras, gráficos y tablas
+\usepackage{graphicx}
+\usepackage{float}
+\usepackage{pgfplots}
+\usepackage{pgfplotstable}
+\usepackage{array}
+\usepackage{booktabs}
+\usepackage[caption=false,font=footnotesize]{subfig}
+\pgfplotsset{compat=1.18}
+
+% Rutas y extensiones para imágenes
+\ifCLASSINFOpdf
+  \graphicspath{{figures/}{images/}}
+  \DeclareGraphicsExtensions{.pdf,.png,.jpg,.jpeg}
+\else
+  \graphicspath{{figures/}{images/}}
+  \DeclareGraphicsExtensions{.eps}
+\fi
+
+\title{Modelado y Control \\
+de un Sistema Ball $\&$ Plate}
+
+\author{%
+\IEEEauthorblockN{Emily Flores}
+\IEEEauthorblockA{@estudiantec.cr}
+\and
+\IEEEauthorblockN{Felipe Sánchez Segura}
+\IEEEauthorblockA{fel.sanchez@estudiantec.cr}
+\and
+\IEEEauthorblockN{Kendall Fernández}
+\IEEEauthorblockA{@estudiantec.cr}
+\and 
+\IEEEauthorblockN{Marvin Zelaya Luna}
+\IEEEauthorblockA{@estudiantec.cr}
+}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+
+\end{abstract}
+\begin{IEEEkeywords}
+Sistema balón--plato, modelado dinámico, linealización, espacio de estados, control
+\end{IEEEkeywords}
+
+\section{Introducción}
+El sistema balón--plato (\textit{ball-and-plate}) consiste en una bola que rueda sobre una plataforma cuya inclinación puede modificarse para controlar su posición en dos ejes. Esta configuración extiende el problema balón--viga a dos dimensiones y permite estudiar el modelado y control de una planta no lineal, cuya posición no se regula por sí sola en lazo abierto. La literatura presenta distintas configuraciones de actuadores y estrategias para estabilizar la bola y seguir trayectorias \,\cite{Ker2007,LefrouniTaibi2024}.
+
+Lefrouni y Taibi derivan la dinámica de la bola mediante las ecuaciones de Euler--Lagrange y la linealizan alrededor de una plataforma horizontal \,\cite{LefrouniTaibi2024}. Otros modelos de primeros principios incluyen también la dinámica de motores, engranajes y plataforma \,\cite{Dusek2017}. En este trabajo se adopta inicialmente un modelo reducido por eje, que combina la rodadura de la bola, una relación geométrica simplificada entre el actuador y la inclinación del plato, y una aproximación de primer orden del servo. El objetivo de esta etapa es establecer un modelo nominal que sirva de base para las siguientes fases de diseño y evaluación. La integración del controlador y del sensado de posición mediante cámara se documentará cuando dichos subsistemas estén listos.
+
+\subsection{Objetivos}
+El objetivo es obtener y documentar un modelo dinámico linealizado del sistema balón--plato alrededor de un punto de operación nominal. Para ello, se describen las entradas y salidas, se derivan las ecuaciones físicas y sus aproximaciones, y se obtiene la función de transferencia y la representación en espacio de estados por eje. La identificación experimental, el diseño del controlador y las pruebas de implementación quedan como etapas posteriores.
+
+\section{Modelado e identificación del sistema}
+\subsection{Modelo físico}
+Se considera una bola de masa $m_b$, radio $r_b$ y momento de inercia $J_b$ que rueda sobre una plataforma inclinable. Las coordenadas generalizadas de la bola son $x$ e $y$, y las inclinaciones correspondientes de la plataforma son $\alpha$ y $\beta$. En el eje $x$, $\theta_{c,x}$ es el comando angular del actuador y $\theta_{a,x}$ es su ángulo real; en el eje $y$, las señales equivalentes son $\theta_{c,y}$ y $\theta_{a,y}$. Las entradas del modelo son $\theta_{c,x}$ y $\theta_{c,y}$, y las salidas son las posiciones $x$ e $y$. El modelo considera cada eje por separado; todavía no incluye la cinemática coordinada que convierte los ángulos de los tres servos de la plataforma Stewart en inclinaciones $(\alpha,\beta)$.
+
+La arquitectura simplificada por eje es
+\begin{equation}
+\begin{aligned}
+    \theta_{c,x}\,[{}^\circ]&\xrightarrow{G_s(s)}\theta_{a,x}\,[{}^\circ]\xrightarrow{G_b(s)}x\,[\mathrm{m}],\\
+    \theta_{c,y}\,[{}^\circ]&\xrightarrow{G_s(s)}\theta_{a,y}\,[{}^\circ]\xrightarrow{G_b(s)}y\,[\mathrm{m}].
+\end{aligned}
+\end{equation}
+
+Para una bola que rueda sin deslizar, la ecuación de movimiento en cada eje, con el sentido positivo definido hacia el que desciende la bola, es
+\begin{equation}
+    \begin{aligned}
+    \ddot{x}&=\frac{m_b g r_b^2}{m_b r_b^2+J_b}\sin(\alpha)=g c\sin(\alpha),\\
+    \ddot{y}&=\frac{m_b g r_b^2}{m_b r_b^2+J_b}\sin(\beta)=g c\sin(\beta),
+    \end{aligned}
+    \qquad c=\frac{m_b r_b^2}{m_b r_b^2+J_b}.
+\end{equation}
+Esta expresión se obtiene de la dinámica lagrangiana de la bola \,\cite{LefrouniTaibi2024,Dusek2017}. Para una esfera maciza homogénea, $J_b=\tfrac{2}{5}m_b r_b^2$ y $c=\tfrac{5}{7}$; para una esfera hueca delgada, $J_b=\tfrac{2}{3}m_b r_b^2$ y $c=\tfrac{3}{5}$.
+
+La relación entre el ángulo del servo y la inclinación del plato se aproxima mediante la geometría de palanca
+\begin{equation}
+    \begin{aligned}
+    L\sin(\alpha)&=r_M\sin\!\left(\frac{\pi}{180}\theta_{a,x}\right),\\
+    L\sin(\beta)&=r_M\sin\!\left(\frac{\pi}{180}\theta_{a,y}\right),
+    \end{aligned}
+\end{equation}
+donde $r_M$ es el brazo del actuador y $L$ es la distancia característica desde el pivote hasta el punto de contacto. Los ángulos $\alpha$ y $\beta$ están en radianes, mientras que $\theta_{a,x}$ y $\theta_{a,y}$ se expresan en grados. Así, las ecuaciones no lineales por eje son
+\begin{equation}
+    \begin{aligned}
+    \ddot{x}&=g c\frac{r_M}{L}\sin\!\left(\frac{\pi}{180}\theta_{a,x}\right),\\
+    \ddot{y}&=g c\frac{r_M}{L}\sin\!\left(\frac{\pi}{180}\theta_{a,y}\right).
+    \end{aligned}
+\end{equation}
+Para los servos se adopta el mismo modelo aproximado de primer orden en ambos ejes:
+\begin{equation}
+    \begin{aligned}
+    \tau_s\dot\theta_{a,x}+\theta_{a,x}&=K_s\theta_{c,x},\\
+    \tau_s\dot\theta_{a,y}+\theta_{a,y}&=K_s\theta_{c,y}.
+    \end{aligned}
+\end{equation}
+donde $K_s$ es la ganancia estática y $\tau_s$ es la constante de tiempo. Esta representación no incluye saturación angular, límite de velocidad, banda muerta ni retardo del servo.
+
+\subsubsection{Punto de operación nominal}
+Se toma como punto nominal la plataforma horizontal y la bola en reposo en el origen:
+\begin{equation}
+    \begin{aligned}
+    x_0=y_0&=0, & \dot{x}_0=\dot{y}_0&=0,\\
+    \alpha_0=\beta_0&=0, & &\\
+    \theta_{a,x,0}=\theta_{c,x,0}&=0^\circ, &
+    \theta_{a,y,0}=\theta_{c,y,0}&=0^\circ.
+    \end{aligned}
+\end{equation}
+En el modelo ideal, cualquier par de posiciones constantes $(x_0,y_0)$ sobre el plato horizontal también es un equilibrio. Se elige el origen por conveniencia, y las desviaciones de posición se definen como $\delta x=x-x_0$ y $\delta y=y-y_0$.
+
+\subsubsection{Hipótesis y parámetros}
+El modelo supone rodadura sin deslizamiento, contacto continuo con el plato, ángulos pequeños cerca del equilibrio y ausencia de fricción de rodadura y resistencia del aire. Se omiten los términos centrífugos y el acoplamiento entre ejes. La linealización es local y no representa con fidelidad inclinaciones grandes ni las limitaciones reales del actuador.
+
+La Tabla~\ref{tab:parametros} reúne los valores del resumen de modelado del proyecto. La combinación provisional de $m_b$, $r_b$ y $J_b$ corresponde a una esfera maciza homogénea, mientras que algunos modelos de referencia consideran una bola hueca. Por ello, estos parámetros deben sustituirse por mediciones de la bola real.
+\begin{table}[t]
+\centering
+\caption{Parámetros provisionales del modelo por eje}
+\label{tab:parametros}
+\footnotesize
+\begin{tabular}{c c p{0.43\columnwidth}}
+\toprule
+Parámetro & Valor & Estado o descripción \\
+\midrule
+$g$ & $9.81\,\mathrm{m/s^2}$ & Constante gravitacional \\
+$m_b$ & $0.26\,\mathrm{kg}$ & Provisional; medir la bola \\
+$r_b$ & $0.020\,\mathrm{m}$ & Provisional; medir la bola \\
+$J_b$ & $4.16\times10^{-5}\,\mathrm{kg\,m^2}$ & Provisional; esfera maciza \\
+$c$ & $5/7$ & Derivado para esfera maciza \\
+$r_M$ & $0.0245\,\mathrm{m}$ & Provisional; brazo equivalente \\
+$L$ & $0.134\,\mathrm{m}$ & Provisional; reemplazar por cinemática Stewart \\
+$K_s$ & $1$ & Ganancia del servo asumida \\
+$\tau_s$ & $0.1\,\mathrm{s}$ & Provisional; por identificar \\
+$K_b$ & $0.02236\,\mathrm{m/(s^2\,deg)}$ & Derivado de $g,c,r_M,L$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsubsection{Linealización y representaciones del modelo}
+Alrededor del punto nominal, se aplica la aproximación de ángulo pequeño. Como el ángulo del actuador está en grados, el factor de conversión $\pi/180$ aparece en la ganancia linealizada:
+\begin{equation}
+    \begin{aligned}
+    \delta\ddot{x}&=K_b\,\delta\theta_{a,x},\\
+    \delta\ddot{y}&=K_b\,\delta\theta_{a,y},
+    \end{aligned}
+    \qquad K_b=g c\frac{r_M}{L}\frac{\pi}{180}.
+    \label{eq:kb}
+\end{equation}
+Con los valores de la Tabla~\ref{tab:parametros}, $K_b\simeq0.02236\,\mathrm{m/(s^2\,deg)}$. La función de transferencia de la bola y el plato, desde el ángulo real del actuador, es
+\begin{equation}
+    G_{b,x}(s)=\frac{\Delta X(s)}{\Delta\Theta_{a,x}(s)}
+    =G_{b,y}(s)=\frac{\Delta Y(s)}{\Delta\Theta_{a,y}(s)}
+    =\frac{K_b}{s^2}.
+\end{equation}
+Para el servo,
+\begin{equation}
+    G_{s,x}(s)=\frac{\Delta\Theta_{a,x}(s)}{\Delta\Theta_{c,x}(s)}
+    =G_{s,y}(s)=\frac{\Delta\Theta_{a,y}(s)}{\Delta\Theta_{c,y}(s)}
+    =\frac{K_s}{\tau_s s+1}.
+\end{equation}
+Así, la función de transferencia nominal desde el comando del servo hasta la posición de la bola es
+\begin{equation}
+    \begin{aligned}
+    G_{p,x,\mathrm{nom}}(s)&=\frac{\Delta X(s)}{\Delta\Theta_{c,x}(s)}
+    =\frac{K_sK_b}{s^2(\tau_s s+1)},\\
+    G_{p,y,\mathrm{nom}}(s)&=\frac{\Delta Y(s)}{\Delta\Theta_{c,y}(s)}
+    =\frac{K_sK_b}{s^2(\tau_s s+1)}.
+    \end{aligned}
+    \label{eq:transferencia}
+\end{equation}
+Para $K_s=1$ y $K_b=0.02236\,\mathrm{m/(s^2\,deg)}$, ambos canales tienen la misma ganancia nominal. La entrada está en grados y la salida en metros; las dos funciones quedan pendientes de validación experimental.
+
+Se definen los estados de ambos ejes y sus entradas como
+\begin{equation}
+    \begin{aligned}
+    \mathbf{z}_x&=[\delta x\;\;\delta\dot{x}\;\;\delta\theta_{a,x}]^\mathsf{T}, & u_x&=\delta\theta_{c,x},\\
+    \mathbf{z}_y&=[\delta y\;\;\delta\dot{y}\;\;\delta\theta_{a,y}]^\mathsf{T}, & u_y&=\delta\theta_{c,y}.
+    \end{aligned}
+\end{equation}
+Las ecuaciones de estado y salida son
+\begin{equation}
+    \begin{aligned}
+    \dot{\mathbf{z}}_x&=A\mathbf{z}_x+Bu_x,& \delta x&=C\mathbf{z}_x+Du_x,\\
+    \dot{\mathbf{z}}_y&=A\mathbf{z}_y+Bu_y,& \delta y&=C\mathbf{z}_y+Du_y.
+    \end{aligned}
+\end{equation}
+con
+\begin{equation}
+    \begin{aligned}
+    A&=\begin{bmatrix}0&1&0\\0&0&K_b\\0&0&-1/\tau_s\end{bmatrix},&
+    B&=\begin{bmatrix}0\\0\\K_s/\tau_s\end{bmatrix},\\
+    C&=\begin{bmatrix}1&0&0\end{bmatrix},& D&=0.
+    \end{aligned}
+    \label{eq:espacio-estados}
+\end{equation}
+En ambos ejes, los dos polos en el origen corresponden al doble integrador de la posición de la bola; el tercer polo, $-1/\tau_s$, corresponde al servo.
+
+\subsection{Identificación experimental}
+
+
+\subsection{Validación y selección del modelo}
+
+
+\section{Diseño del controlador y evaluación Model-in-the-Loop}
+\subsection{Diseño del controlador}
+
+
+\subsection{Evaluación Model-in-the-Loop}
+
+
+\section{Generación de código y verificación de software}
+\subsection{Implementación del controlador}
+
+
+\subsection{Inspección del código generado}
+
+
+\subsection{Verificación Software-in-the-Loop}
+
+
+\section{Verificación Processor-in-the-Loop}
+
+
+\section{Implementación experimental}
+
+
+\section{Discusión}
+
+
+\section{Conclusiones}
+
+
+\printbibliography
+
+\end{document}
