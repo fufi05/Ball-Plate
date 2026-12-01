@@ -1,0 +1,138 @@
+% $ biblatex auxiliary file $
+% $ biblatex bbl format version 3.3 $
+% Do not modify the above lines!
+%
+% This is an auxiliary file used by the 'biblatex' package.
+% This file may safely be deleted. It will be recreated by
+% biber as required.
+%
+\begingroup
+\makeatletter
+\@ifundefined{ver@biblatex.sty}
+  {\@latex@error
+     {Missing 'biblatex' package}
+     {The bibliography requires the 'biblatex' package.}
+      \aftergroup\endinput}
+  {}
+\endgroup
+
+
+\refsection{0}
+  \datalist[entry]{none/global//global/global/global}
+    \entry{Ker2007}{article}{}{}
+      \name{author}{3}{}{%
+        {{hash=2fdbf924c1d8a790f8898ed36954f150}{%
+           family={Ker},
+           familyi={K\bibinitperiod},
+           given={Cheng\bibnamedelima Chang},
+           giveni={C\bibinitperiod\bibinitdelim C\bibinitperiod}}}%
+        {{hash=49c889ad14bacce85401823b103263cb}{%
+           family={Lin},
+           familyi={L\bibinitperiod},
+           given={Chin\bibnamedelima E.},
+           giveni={C\bibinitperiod\bibinitdelim E\bibinitperiod}}}%
+        {{hash=8abe6cb259bd486949f271ccc4ddae64}{%
+           family={Wang},
+           familyi={W\bibinitperiod},
+           given={Rong\bibnamedelima Tyai},
+           giveni={R\bibinitperiod\bibinitdelim T\bibinitperiod}}}%
+      }
+      \strng{namehash}{39641c04b14662d5449890df0f8f0ecd}
+      \strng{fullhash}{155ee36381e6a5971309ae099d4d4085}
+      \strng{fullhashraw}{155ee36381e6a5971309ae099d4d4085}
+      \strng{bibnamehash}{155ee36381e6a5971309ae099d4d4085}
+      \strng{authorbibnamehash}{155ee36381e6a5971309ae099d4d4085}
+      \strng{authornamehash}{39641c04b14662d5449890df0f8f0ecd}
+      \strng{authorfullhash}{155ee36381e6a5971309ae099d4d4085}
+      \strng{authorfullhashraw}{155ee36381e6a5971309ae099d4d4085}
+      \field{sortinit}{1}
+      \field{sortinithash}{4f6aaa89bab872aa0999fec09ff8e98a}
+      \field{labelnamesource}{author}
+      \field{labeltitlesource}{title}
+      \field{journaltitle}{Journal of the Chinese Institute of Engineers}
+      \field{number}{3}
+      \field{title}{Tracking and Balance Control of Ball and Plate System}
+      \field{volume}{30}
+      \field{year}{2007}
+      \field{pages}{459\bibrangedash 470}
+      \range{pages}{12}
+      \verb{doi}
+      \verb 10.1080/02533839.2007.9671274
+      \endverb
+    \endentry
+    \entry{LefrouniTaibi2024}{article}{}{}
+      \name{author}{2}{}{%
+        {{hash=052a6c6e5af74c887f04c7721f882ff0}{%
+           family={Lefrouni},
+           familyi={L\bibinitperiod},
+           given={Khalid},
+           giveni={K\bibinitperiod}}}%
+        {{hash=50573a0614f11e3e509ead2e95b3a8e8}{%
+           family={Taibi},
+           familyi={T\bibinitperiod},
+           given={Saoudi},
+           giveni={S\bibinitperiod}}}%
+      }
+      \strng{namehash}{3ca4cce2a0fda9747ae971a18a749776}
+      \strng{fullhash}{3ca4cce2a0fda9747ae971a18a749776}
+      \strng{fullhashraw}{3ca4cce2a0fda9747ae971a18a749776}
+      \strng{bibnamehash}{3ca4cce2a0fda9747ae971a18a749776}
+      \strng{authorbibnamehash}{3ca4cce2a0fda9747ae971a18a749776}
+      \strng{authornamehash}{3ca4cce2a0fda9747ae971a18a749776}
+      \strng{authorfullhash}{3ca4cce2a0fda9747ae971a18a749776}
+      \strng{authorfullhashraw}{3ca4cce2a0fda9747ae971a18a749776}
+      \field{sortinit}{1}
+      \field{sortinithash}{4f6aaa89bab872aa0999fec09ff8e98a}
+      \field{labelnamesource}{author}
+      \field{labeltitlesource}{title}
+      \field{journaltitle}{International Journal of Advanced Computer Science and Applications}
+      \field{number}{3}
+      \field{title}{State-Feedback Control of Ball-Plate System: Geometric Approach}
+      \field{volume}{15}
+      \field{year}{2024}
+      \field{pages}{968\bibrangedash 974}
+      \range{pages}{7}
+    \endentry
+    \entry{Dusek2017}{inproceedings}{}{}
+      \name{author}{3}{}{%
+        {{hash=7bec03b4df3b36edbcf01387aaf0e7bf}{%
+           family={Dušek},
+           familyi={D\bibinitperiod},
+           given={František},
+           giveni={F\bibinitperiod}}}%
+        {{hash=8f38c79d6796d1eb89011ac899669209}{%
+           family={Honc},
+           familyi={H\bibinitperiod},
+           given={Daniel},
+           giveni={D\bibinitperiod}}}%
+        {{hash=f5c184ac68798ea801914f18e49d22bd}{%
+           family={Sharma},
+           familyi={S\bibinitperiod},
+           given={Rahul},
+           giveni={R\bibinitperiod}}}%
+      }
+      \strng{namehash}{ef65f593a83e52388a501902d568cad9}
+      \strng{fullhash}{4b16a0893873a19e9ccd9f93c1c5cd55}
+      \strng{fullhashraw}{4b16a0893873a19e9ccd9f93c1c5cd55}
+      \strng{bibnamehash}{4b16a0893873a19e9ccd9f93c1c5cd55}
+      \strng{authorbibnamehash}{4b16a0893873a19e9ccd9f93c1c5cd55}
+      \strng{authornamehash}{ef65f593a83e52388a501902d568cad9}
+      \strng{authorfullhash}{4b16a0893873a19e9ccd9f93c1c5cd55}
+      \strng{authorfullhashraw}{4b16a0893873a19e9ccd9f93c1c5cd55}
+      \field{sortinit}{3}
+      \field{sortinithash}{ad6fe7482ffbd7b9f99c9e8b5dccd3d7}
+      \field{labelnamesource}{author}
+      \field{labeltitlesource}{title}
+      \field{booktitle}{2017 21st International Conference on Process Control}
+      \field{title}{Modelling of Ball and Plate System Based on First Principle Model and Optimal Control}
+      \field{year}{2017}
+      \field{pages}{216\bibrangedash 221}
+      \range{pages}{6}
+      \verb{doi}
+      \verb 10.1109/PC.2017.7976185
+      \endverb
+    \endentry
+  \enddatalist
+\endrefsection
+\endinput
+

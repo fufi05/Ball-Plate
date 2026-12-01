@@ -38,10 +38,24 @@ p.camera.noise_std_m = 0.0005;        % provisional image-to-position equivalent
 p.camera.quantization_m = 0.001;      % provisional image-to-position equivalent
 p.camera.random_seed = 17;
 
-p.sim.stop_time_s = 8;
+p.sim.stop_time_s = 12;
 p.sim.push_time_s = 3;
-p.sim.push_accel_m_s2 = [0; 0];       % set from measured push or use a defined impulse
-p.sim.mass_variation = 0.25;          % requested +/-25% sweep
-p.sim.radius_variation = 0.25;        % requested +/-25% sweep
-p.sim.delay_variation_s = 0.25;       % fractional +/-25% around camera delay
+p.sim.push_duration_s = 0.05;         % provisional force-pulse duration
+p.sim.push_force_N = [0.001; -0.0007]; % provisional; replace with measured impulse
+p.sim.mass_factors = [0.75, 1, 1.25];
+p.sim.radius_factors = [0.75, 1, 1.25];
+p.sim.delay_factors = [0.75, 1, 1.25];
+p.sim.initial_conditions_m = [0.04, -0.03, 0.00; ...
+                              0.00,  0.025, -0.045];
+p.sim.circle_radius_m = 0.02;         % provisional trajectory amplitude
+p.sim.circle_period_s = 8;            % one cycle per simulation
+
+p.level1.pid_damping = 0.9;
+p.level1.pid_natural_frequency_rad_s = 1.5;
+p.level1.pid_integral_pole_rad_s = 1.0;
+p.level1.derivative_filter_rad_s = 12;
+p.level1.lqr_Q = diag([100, 10, 25]);
+p.level1.lqr_R = 1;
+p.level1.observer_bandwidth_rad_s = 8;
+p.level1.no_tilt_saturation = true;   % servo-space limits belong to physical MIL
 end

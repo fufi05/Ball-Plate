@@ -93,9 +93,82 @@ La cámara en MIL puede modelarse con bloques discretos/retardos de Simulink;
 no se necesita Computer Vision Toolbox si sólo se modelan las señales de
 medición.
 
+## Nivel 1: MIL de control con inclinación ideal
+
+`run_ball_plate_level1_mil.m` ejecuta la primera etapa sin esperar la geometría
+de los servos:
+
+```matlab
+addpath('Simulaciones')
+results = run_ball_plate_level1_mil;
+```
+
+También se puede ejecutar con `false` para omitir las gráficas. El simulador
+muestreado aplica cada inclinación en grados como entrada ideal a la dinámica
+no lineal de la bola; la cámara se muestrea a 57.5 fps con retardo, ruido y
+cuantización configurables. Implementa PID con derivada filtrada sobre la
+medición y LQR con integral y observador de velocidad que extrapola la
+medición retrasada. El barrido incluye tres condiciones iniciales, círculo,
+empujón provisional de 1 mN por 50 ms y 27 combinaciones de masa/radio/retardo
+(cada combinación probada con ambos controladores).
+
+La ejecución guarda los resultados en `Simulaciones/resultados_nivel1/`:
+`metricas_nivel1.csv`, `datos_nivel1.mat`, `posiciones_nivel1.png`,
+`inclinacion_virtual_nivel1.png` y `respuesta_lineal_no_lineal.png`. Las
+gráficas, títulos, escenarios y encabezados del CSV están en español.
+Las métricas disponibles son establecimiento (sólo regulación/perturbación),
+sobreimpulso de regulación, error estacionario, IAE, ISE, RMS/máximo de error
+y esfuerzo virtual (inclinación máxima y tasa máxima de cambio).
+
+Resultados del barrido nominal (`x0=[0.04,0] m`, semilla fija; valores
+provisionales):
+
+| Escenario | Control | Establecimiento (s) | IAE (m·s) | ISE (m²·s) | Error RMS (m) | Máx. tilt virtual (°) | Máx. tasa virtual (°/s) |
+|---|---:|---:|---:|---:|---:|---:|---:|
+| Regulación | PID | 5.97 | 0.0472 | 0.000801 | 0.00816 | 2.28 | 84.2 |
+| Regulación | LQR | 7.79 | 0.0806 | 0.001548 | 0.01135 | 0.67 | 2.90 |
+| Círculo | PID | n/a | 0.1444 | 0.001763 | 0.01211 | 1.02 | 87.4 |
+| Círculo | LQR | n/a | 0.0445 | 0.000431 | 0.00599 | 0.26 | 3.12 |
+| Empujón | PID | 7.11 | 0.0061 | 0.000008 | 0.00082 | 1.12 | 82.7 |
+| Empujón | LQR | 10.87 | 0.0216 | 0.000085 | 0.00266 | 0.22 | 2.77 |
+
+Lectura preliminar: LQR sigue mejor el círculo y genera una señal virtual más
+suave; PID regula y recupera el empujón más rápido en esta sintonía, pero su
+derivada amplifica la cuantización/ruido. Estas tasas **no son velocidades de
+servo**. No elegir todavía para SIL: falta introducir saturaciones y dinámica
+del actuador real, confirmar el impulso/ruido de sensor y volver a ajustar
+ambos controladores con esas limitaciones.
+
+**Límites:** no se simulan servos, no hay saturación real en el espacio de
+servos ni anti-windup activable en esta etapa; la acción integral no puede
+acumularse por saturación virtual. La inclinación y su tasa son señales
+virtuales, no ángulos ni velocidades de servo. La amplitud circular y el
+empujón son provisionales. Con la cáscara ideal `J=(2/3)mr^2`, cambiar masa y
+radio no cambia la aceleración de rodadura sin perturbación; la masa sí afecta
+el efecto del empujón modelado como fuerza. La tasa de variación del radio no
+altera la dinámica ideal mientras se conserve esa ley de inercia.
+
+Esta primera etapa es un simulador MATLAB muestreado, no un diagrama `.slx`
+nuevo. Se puede correr en MATLAB; se verificó la misma implementación en
+Octave 8.4. Para la entrega final MBD habrá que trasladar/recrear sus bloques
+en Simulink y cotejar resultados en MATLAB/Simulink.
+
 En el entorno de esta revisión hay GNU Octave 8.4 y paquetes `control` y
-`symbolic`, pero no MATLAB/Simulink. Se ejecutó la comprobación numérica de
-la geometría con Octave. Los modelos `.slx` existentes no se pudieron
-simular/modificar aquí. No se declaran validados el lazo cerrado, los
-controladores, escenarios de trayectoria/perturbación, sensibilidades ni las
-métricas de comparación.
+`symbolic`, pero no MATLAB/Simulink. La geometría y los 64 casos del simulador
+de nivel 1 se ejecutaron en Octave. Los modelos `.slx` previos no se pudieron
+simular/modificar aquí; tampoco se ha validado la planta física servo-biela.
+
+## Qué sigue
+
+1. Recopilar un croquis/fotos acotadas con las coordenadas y orientación de
+   los ejes de servo, brazos en neutro, puntos de anclaje de las bielas y plano
+   de referencia. Con ello se reemplaza el Jacobiano pendiente por la
+   cinemática real de las dos ramas servo-biela.
+2. Identificar con mediciones el neutro, límites y sentido de cada MG996R,
+   tasa máxima bajo carga, zona muerta y constante de tiempo. Añadir esos
+   límites en el espacio de servos, la saturación vectorial y anti-windup.
+3. Calibrar cámara a metros/píxel y medir el retardo efectivo; sustituir las
+   hipótesis de ruido/cuantiación y empujón por datos observados.
+4. Repetir exactamente estos escenarios con ambas estrategias en la planta
+   física MIL, agregar esfuerzo de servo real y recién entonces recomendar
+   cuál pasa a SIL.
